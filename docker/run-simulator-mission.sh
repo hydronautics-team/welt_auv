@@ -59,7 +59,31 @@ if [[ "${SIM_START_MISSION:-true}" == "true" ]]; then
   if ! docker compose "${profiles[@]}" exec -T sim-mission bash -lc '
       source /opt/ros/humble/setup.bash
       source /welt_auv/install/setup.bash
-      timeout 30 ros2 topic echo /core/state/odometry nav_msgs/msg/Odometry --once >/dev/null
+      python3 - <<"PY"
+import sys
+import time
+
+import rclpy
+from nav_msgs.msg import Odometry
+from rclpy.qos import qos_profile_sensor_data
+
+rclpy.init()
+node = rclpy.create_node("simulator_odometry_probe")
+received = False
+
+def callback(_message):
+    global received
+    received = True
+
+subscription = node.create_subscription(
+    Odometry, "/core/state/odometry", callback, qos_profile_sensor_data)
+deadline = time.monotonic() + 30.0
+while not received and time.monotonic() < deadline:
+    rclpy.spin_once(node, timeout_sec=0.5)
+node.destroy_node()
+rclpy.shutdown()
+sys.exit(0 if received else 1)
+PY
     '; then
     echo "No /core/state/odometry. Start ~/Hydronautics/sauvc_simulation_assets/run-simulator.sh first." >&2
     exit 3

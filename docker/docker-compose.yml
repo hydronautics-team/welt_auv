@@ -11,7 +11,7 @@ services:
     restart: unless-stopped
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
-      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
     volumes:
       - /dev:/dev
       - /etc/localtime:/etc/localtime:ro
@@ -30,7 +30,7 @@ services:
     profiles: [gate-test]
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
-      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
     volumes:
       - /etc/localtime:/etc/localtime:ro
     command: >-
@@ -93,7 +93,7 @@ services:
     profiles: [simulator]
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
-      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       CYCLONEDDS_URI: >-
         <CycloneDDS><Domain><General><Interfaces><NetworkInterface
         name="lo"/></Interfaces><AllowMulticast>true</AllowMulticast></General></Domain></CycloneDDS>
@@ -118,7 +118,7 @@ services:
     profiles: [simulator-yolo]
     environment:
       ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
-      RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       CYCLONEDDS_URI: >-
         <CycloneDDS><Domain><General><Interfaces><NetworkInterface
         name="lo"/></Interfaces><AllowMulticast>true</AllowMulticast></General></Domain></CycloneDDS>
