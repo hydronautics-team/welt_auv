@@ -233,3 +233,40 @@ services:
     command: >-
       ros2 launch zed_wrapper zed_camera.launch.py
       camera_model:=${ZED_CAMERA_MODEL:-zedm}
+
+  rtabmap:
+    platform: ${RTABMAP_PLATFORM:-linux/arm64}
+    build:
+      context: ..
+      dockerfile: docker/rtabmap/Dockerfile
+      args:
+        ROS_DISTRO: humble
+    image: ${RTABMAP_IMAGE:-hydronautics/welt_auv:rtabmap}
+    container_name: welt_auv_rtabmap
+    network_mode: host
+    ipc: host
+    mem_limit: ${RTABMAP_MEMORY_LIMIT:-6g}
+    restart: unless-stopped
+    profiles: [slam]
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-1}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      DISPLAY: ${DISPLAY}
+      OMP_NUM_THREADS: ${RTABMAP_OMP_THREADS:-4}
+    volumes:
+      - ../data/rtabmap:/data/rtabmap
+      - /etc/localtime:/etc/localtime:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    command: >-
+      ros2 launch rtabmap_launch rtabmap.launch.py
+      rgb_topic:=${RTABMAP_RGB_TOPIC:-/zed/zed_node/rgb/color/rect/image}
+      depth_topic:=${RTABMAP_DEPTH_TOPIC:-/zed/zed_node/depth/depth_registered}
+      camera_info_topic:=${RTABMAP_CAMERA_INFO_TOPIC:-/zed/zed_node/rgb/color/rect/camera_info}
+      odom_topic:=${RTABMAP_ODOM_TOPIC:-/zed/zed_node/odom}
+      frame_id:=${RTABMAP_FRAME_ID:-zed_camera_link}
+      visual_odometry:=false
+      approx_sync:=true
+      qos:=${RTABMAP_QOS:-2}
+      database_path:=/data/rtabmap/rtabmap.db
+      rtabmap_viz:=false
+      rviz:=${RTABMAP_RVIZ:-false}

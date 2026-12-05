@@ -88,6 +88,63 @@ Each service can also be built and started separately:
 ./docker/run-zed.sh
 ```
 
+## ZED RGB-D SLAM with RTAB-Map
+
+RTAB-Map runs in a separate ROS 2 Humble container. It consumes rectified RGB,
+registered depth, camera calibration, and positional tracking from the ZED
+wrapper. ZED remains the only visual-odometry source; RTAB-Map performs mapping
+and loop closure with `visual_odometry:=false`.
+
+Build the RTAB-Map image once and start it together with ZED:
+
+```bash
+./docker/run-rtabmap.sh --build
+```
+
+The default platform is `linux/arm64` for Jetson. For a build-only dependency
+check on an x86_64 workstation, override it explicitly:
+
+```bash
+RTABMAP_PLATFORM=linux/amd64 \
+  docker compose -f docker/docker-compose.yml --profile slam build rtabmap
+```
+
+Later starts reuse the image:
+
+```bash
+./docker/run-rtabmap.sh
+```
+
+The mapping database persists at `data/rtabmap/rtabmap.db`. Before a pool run,
+confirm the topics published by the installed ZED wrapper:
+
+```bash
+docker compose -f docker/docker-compose.yml exec zed bash -lc \
+  'source /opt/ros/humble/setup.bash && \
+   source /opt/zed_ros2_ws/install/setup.bash && \
+   ros2 topic list | grep -E "image|depth|camera_info|odom|pose"'
+```
+
+If names differ, set `RTABMAP_RGB_TOPIC`, `RTABMAP_DEPTH_TOPIC`,
+`RTABMAP_CAMERA_INFO_TOPIC`, and `RTABMAP_ODOM_TOPIC` in `docker/.env`.
+Check that all inputs are active before moving the apparatus:
+
+```bash
+docker compose -f docker/docker-compose.yml --profile slam exec rtabmap bash -lc \
+  'source /opt/ros/humble/setup.bash && \
+   ros2 topic hz /zed/zed_node/rgb/color/rect/image'
+
+docker compose -f docker/docker-compose.yml --profile slam logs -f zed rtabmap
+```
+
+RTAB-Map uses best-effort QoS (`RTABMAP_QOS=2`) to match the ZED sensor-data
+publishers. It is limited to 6 GiB and four OpenMP threads by default because point
+cloud accumulation can exhaust onboard memory. Adjust
+`RTABMAP_MEMORY_LIMIT` and `RTABMAP_OMP_THREADS` only after observing memory and
+processing latency. RViz is disabled by default; visualization can run on a
+remote ROS 2 workstation or be enabled with `RTABMAP_RVIZ=true` when X11 is
+available.
+
 `run-zed.sh` starts the service from the existing image without rebuilding it.
 Build a changed ZED image explicitly with `docker compose build zed`.
 

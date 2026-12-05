@@ -57,3 +57,6 @@ CATKIN_IGNORE
 
 # Local container configuration
 docker/.env
+
+# Persistent RTAB-Map databases and exported maps
+/data/rtabmap/
