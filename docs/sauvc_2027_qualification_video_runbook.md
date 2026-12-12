@@ -112,6 +112,10 @@ subscriber loss or an exception causes `ABORT`. The mission and independent
 watchdog publish a zero Twist, loop flags `0`, and mode `0`. The reason is on
 `/qualification_video/result` and in the rosbag.
 
+IMU and odometry subscriptions use ROS sensor-data QoS (`best_effort`) to
+match the onboard sensor publishers. A `RELIABILITY` incompatibility warning
+means an old qualification-video image is running and must be rebuilt.
+
 Software stop is not a replacement for the physical kill switch. If motion is
 unexpected, operate the physical switch first and recover the vehicle. Only
 after it is safe, stop the container:
