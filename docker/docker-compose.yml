@@ -37,6 +37,35 @@ services:
       ros2 launch sauvc_missions gate_sauvc_2027.launch.py
       control_data_topic:=${GATE_CONTROL_TOPIC:-/control/data_test}
 
+  qualification-video:
+    build:
+      context: ..
+      dockerfile: docker/control/Dockerfile.incremental
+      args:
+        CONTROL_BASE_IMAGE: ${CONTROL_IMAGE:-hydronautics/welt_auv:control}
+    image: ${SAUVC_VIDEO_IMAGE:-hydronautics/welt_auv:control-video}
+    container_name: welt_auv_qualification_video
+    network_mode: host
+    ipc: host
+    privileged: true
+    restart: "no"
+    profiles: [qualification-video]
+    environment:
+      ROS_DOMAIN_ID: 1
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+    volumes:
+      - ${SAUVC_VIDEO_BAG_DIR:-../bags/qualification-video}:/bags
+      - /etc/localtime:/etc/localtime:ro
+    command: >-
+      ros2 launch sauvc_missions qualification_video.launch.py
+      control_data_topic:=${SAUVC_VIDEO_CONTROL_TOPIC:-/control/data_test}
+      control_mode_topic:=${SAUVC_VIDEO_MODE_TOPIC:-/control/mode_test}
+      loop_flags_topic:=${SAUVC_VIDEO_FLAGS_TOPIC:-/control/loop_flags_test}
+      odometry_topic:=${SAUVC_VIDEO_ODOMETRY_TOPIC:-/qualification_video/dry/odometry}
+      imu_topic:=${SAUVC_VIDEO_IMU_TOPIC:-/qualification_video/dry/imu}
+      real_control:=${SAUVC_VIDEO_REAL_CONTROL_BOOL:-false}
+      start_delay:=${SAUVC_VIDEO_START_DELAY:-15.0}
+
   visible-flare-test:
     build:
       context: ..
